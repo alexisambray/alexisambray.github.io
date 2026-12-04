@@ -473,6 +473,7 @@
         <h2>Get In Touch</h2>
 
         <form
+          id="contact-form"
           class="contact-form"
           action="https://formspree.io/f/maejwpyq"
           method="POST"
@@ -536,6 +537,16 @@
           </div>
 
           <button type="submit">Send</button>
+          <div
+            id="form-status"
+            class="form-status"
+            role="status"
+            aria-live="polite"
+            hidden
+          >
+            <strong class="form-status-title"></strong>
+            <span class="form-status-message"></span>
+          </div>
         </form>
 
         <p class="contact-note">
@@ -567,5 +578,70 @@
     }
 
     setInterval(rotateWord, 2500);
+
+    // Contact form submission using Formspree
+    const contactForm = document.getElementById("contact-form");
+    const formStatus = document.getElementById("form-status");
+    const statusTitle = formStatus.querySelector(".form-status-title");
+    const statusMessage = formStatus.querySelector(".form-status-message");
+    const submitButton = contactForm.querySelector('button[type="submit"]');
+
+    contactForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      // Reset previous feedback
+      formStatus.hidden = true;
+      formStatus.classList.remove("success", "error");
+
+      // Show loading state
+      submitButton.disabled = true;
+      submitButton.textContent = "Sending...";
+
+      try {
+        const response = await fetch(contactForm.action, {
+          method: "POST",
+          body: new FormData(contactForm),
+          headers: {
+            Accept: "application/json",
+          },
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          // Successful submission
+          statusTitle.textContent = "Message sent successfully!";
+          statusMessage.textContent =
+            "Thank you for reaching out. I'll get back to you as soon as I can.";
+
+          formStatus.classList.add("success");
+          contactForm.reset();
+        } else {
+          // Formspree returned an error
+          statusTitle.textContent = "Couldn't send your message.";
+
+          statusMessage.textContent =
+            result.errors?.map((error) => error.message).join(" ") ||
+            "Please try again in a moment.";
+
+          formStatus.classList.add("error");
+        }
+      } catch (error) {
+        // Network or connection error
+        statusTitle.textContent = "Something went wrong.";
+
+        statusMessage.textContent =
+          "Please check your internet connection and try again.";
+
+        formStatus.classList.add("error");
+      }
+
+      // Display feedback
+      formStatus.hidden = false;
+
+      // Restore button
+      submitButton.disabled = false;
+      submitButton.textContent = "Send";
+    });
   </script>
 </body>
