@@ -644,6 +644,29 @@ h2 {
   text-underline-offset: 3px;
 }
 
+.contact-form input:invalid:not(:placeholder-shown),
+.contact-form textarea:invalid:not(:placeholder-shown) {
+  border-color: #c85c6b;
+}
+
+.contact-form input:valid,
+.contact-form textarea:valid {
+  border-color: #b9a4ce;
+}
+
+/* Accessible labels without changing the visual design */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* =========================================
    FOOTER
 ========================================= */
